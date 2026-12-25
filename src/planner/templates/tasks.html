@@ -1,0 +1,23 @@
+{% set adding = form and not editing %}
+
+{% macro editor(action, delete_url="") %}
+<InlineForm form={{ form }} action={{ action }} cancel_url={{ url_for('tasks.section') }} delete_url={{ delete_url }} />
+{% endmacro %}
+
+<Section id="tasks" title="Ongoing" add_label="Add task" add_url={{ url_for('tasks.new') }} adding={{ adding }}>
+  {% if adding %}{{ editor(url_for('tasks.new')) }}{% endif %}
+  <ul class="mt-1">
+    {% for task in tasks %}
+    <li>
+      {% set url = url_for('tasks.edit', task_id=task.id) %}
+      {% if task is sameas editing %}
+      {{ editor(url, url_for('tasks.delete', task_id=task.id)) }}
+      {% else %}
+      <ItemButton url={{ url }}>{{ task.title }}</ItemButton>
+      {% endif %}
+    </li>
+    {% else %}
+    <li class="py-2 text-neutral-500 dark:text-neutral-400">No tasks yet.</li>
+    {% endfor %}
+  </ul>
+</Section>

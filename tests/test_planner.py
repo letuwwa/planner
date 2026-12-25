@@ -1,3 +1,4 @@
+import shutil
 from datetime import date
 
 import pytest
@@ -5,15 +6,33 @@ from alembic.autogenerate import compare_metadata
 from alembic.runtime.migration import MigrationContext
 from sqlalchemy import text
 
-from planner import dates, pages
+from planner import events, migrate
 from planner.models import Base
 
 from .conftest import submit
 
 
+@pytest.fixture(autouse=True)
+def fixed_today(request, monkeypatch):
+    if "real_today" not in request.keywords:
+        monkeypatch.setattr(events, "today", lambda: date(2026, 12, 25))
+
+
 def rows(vault, table):
     with vault.engine.connect() as connection:
         return connection.execute(text(f"SELECT * FROM {table}")).all()
+
+
+def part(client, url):
+    response = client.get(url)
+    assert response.status_code == 200
+    return response.text
+
+
+def submit_part(client, page, url=None, **data):
+    response = submit(client, page, url, **data)
+    assert response.status_code == 200
+    return response.text
 
 
 def test_migrations_match_models(unlocked, vault):
@@ -22,31 +41,54 @@ def test_migrations_match_models(unlocked, vault):
         assert compare_metadata(context, Base.metadata) == []
 
 
+def test_forms_are_hidden_until_asked_for(unlocked):
+    submit_part(unlocked, "/tasks/new", title="Sport")
+    assert "<form hx-post" not in unlocked.get("/").text
+    assert 'hx-post="/tasks/new"' in part(unlocked, "/tasks/new")
+    assert 'hx-post="/tasks/1"' in part(unlocked, "/tasks/1")
+    assert "<form" not in part(unlocked, "/tasks/")
+
+
 def test_task_add_edit_delete(unlocked, vault):
-    assert submit(unlocked, "/tasks/new", title="  Sport <b> ").location == "/"
+    page = submit_part(unlocked, "/tasks/new", title="  Sport <b> ")
+    assert "Sport &lt;b&gt;" in page and "<form" not in page
     assert "Sport &lt;b&gt;" in unlocked.get("/").text
-    submit(unlocked, "/tasks/1", title="Study Spanish")
+    submit_part(unlocked, "/tasks/1", title="Study Spanish")
     assert rows(vault, "task") == [(1, "Study Spanish")]
-    submit(unlocked, "/tasks/1", "/tasks/1/delete")
+    submit_part(unlocked, "/tasks/1", "/tasks/1/delete")
     assert rows(vault, "task") == []
-    assert unlocked.get("/tasks/1").status_code == 404
 
 
 def test_event_add_edit_delete(unlocked, vault):
     data = {"title": "Concert", "year": 2027, "month": 3, "day": 14}
-    added = submit(unlocked, "/events/new", **data)
-    assert added.location == "/?month=2027-03"
-    assert "Concert" in unlocked.get("/?month=2027-03").text
-    assert "Concert" not in unlocked.get("/?month=2027-04").text
+    page = submit_part(unlocked, "/events/new", **data)
+    assert "March 2027" in page and "Concert" in page and "<form" not in page
 
-    submit(unlocked, "/events/1", **{**data, "day": ""})
+    submit_part(unlocked, "/events/1", **{**data, "day": ""})
     assert rows(vault, "event") == [(1, "Concert", 2027, 3, None)]
-    assert "Any day this month" in unlocked.get("/?month=2027-03").text
-    assert '<option selected value="">' in unlocked.get("/events/1").text
+    assert '<option selected value="">' in part(unlocked, "/events/1")
 
-    deleted = submit(unlocked, "/events/1", "/events/1/delete")
-    assert deleted.location == "/?month=2027-03"
+    page = submit_part(unlocked, "/events/1", "/events/1/delete")
     assert rows(vault, "event") == []
+    assert "March 2027" not in page
+
+
+def test_event_order(unlocked):
+    for title, year, month, day in [
+        ("fourth", 2027, 3, ""),
+        ("third", 2027, 3, 14),
+        ("second", 2027, 3, 2),
+        ("fifth", 2028, 1, 1),
+        ("first", 2026, 12, 31),
+    ]:
+        submit_part(
+            unlocked, "/events/new", title=title, year=year, month=month, day=day
+        )
+    page = unlocked.get("/").text
+    order = ["first", "second", "third", "fourth", "fifth"]
+    assert sorted(order, key=page.index) == order
+    assert page.count("March 2027") == 1
+    assert "January 2027" not in page  # months without events are left out
 
 
 @pytest.mark.parametrize(
@@ -63,40 +105,70 @@ def test_event_add_edit_delete(unlocked, vault):
 )
 def test_event_validation(unlocked, vault, change, message):
     data = {"title": "Trip", "year": 2027, "month": 3, "day": 14, **change}
-    page = submit(unlocked, "/events/new", **data)
-    assert page.status_code == 200
-    assert message.lower() in page.text.lower()
+    page = submit_part(unlocked, "/events/new", **data)
+    assert message.lower() in page.lower()
+    assert "<form" in page  # stays open
     assert rows(vault, "event") == []
 
 
-def test_day_link_prefills_the_form(unlocked):
-    page = unlocked.get("/events/new?month=2027-03&day=14").text
-    assert '<option selected value="14">' in page
+def test_new_event_starts_in_the_current_month(unlocked, monkeypatch):
+    monkeypatch.setattr(events, "today", lambda: date(2027, 3, 14))
+    page = part(unlocked, "/events/new")
     assert '<option selected value="3">March' in page
     assert 'value="2027"' in page
 
 
-@pytest.mark.parametrize("month", ["1900-01", "2200-12", "2024-02"])
-def test_calendar_edges(unlocked, month):
-    assert unlocked.get(f"/?month={month}").status_code == 200
+@pytest.mark.parametrize("url", ["/tasks/9", "/events/9"])
+def test_item_deleted_in_another_tab(unlocked, url):
+    assert "<form" not in part(unlocked, url)
+    page = submit_part(unlocked, url.replace("9", "new"), f"{url}/delete")
+    assert "yet." in page
 
 
-@pytest.mark.parametrize("month", ["", "nope", "2027-13", "0001-01"])
-def test_bad_month_is_not_found(unlocked, month):
-    assert unlocked.get(f"/?month={month}").status_code == 404
+def test_outdated_events(unlocked, monkeypatch):
+    def add(title, day):
+        submit_part(unlocked, "/events/new", title=title, year=2027, month=2, day=day)
 
+    def outdated():
+        _, found, after = unlocked.get("/").text.partition("Outdated events")
+        return [title for title in ("Dentist", "Trip") if title in after]
 
-def test_today_is_marked(unlocked, monkeypatch):
-    monkeypatch.setattr(pages, "today", lambda: date(2027, 3, 14))
+    add("Dentist", 14)
+    add("Trip", "")
+    for now, expected in [
+        (date(2027, 2, 14), []),
+        (date(2027, 2, 15), ["Dentist"]),
+        (date(2027, 2, 28), ["Dentist"]),
+        (date(2027, 3, 1), ["Dentist", "Trip"]),
+    ]:
+        monkeypatch.setattr(events, "today", lambda now=now: now)
+        assert outdated() == expected
+
     page = unlocked.get("/").text
-    assert "March 2027" in page
-    assert page.count('aria-current="date"') == 1
+    assert "February 2027" not in page and "Any day" not in page  # no dates
+    submit_part(unlocked, "/events/1", "/events/1/delete")
+    submit_part(unlocked, "/events/2", "/events/2/delete")
+    assert "Outdated events" not in unlocked.get("/").text
 
 
+def test_every_event_has_a_remove_button(unlocked):
+    submit_part(unlocked, "/events/new", title="Trip", year=2027, month=2, day=1)
+    assert 'hx-post="/events/1/delete"' in unlocked.get("/").text
+
+
+def test_migration_command(app, monkeypatch, tmp_path):
+    shutil.copytree(migrate.MIGRATIONS, tmp_path / "migrations")
+    monkeypatch.setattr(migrate, "MIGRATIONS", tmp_path / "migrations")
+    result = app.test_cli_runner().invoke(args=["migration", "nothing new"])
+    assert result.exit_code == 0, result.output
+    assert list(tmp_path.glob("migrations/versions/*_nothing_new.py"))
+
+
+@pytest.mark.real_today
 def test_today_uses_the_browser_time_zone(app):
     def on(zone):
         with app.test_request_context(headers={"Cookie": f"timezone={zone}"}):
-            return dates.today()
+            return events.today()
 
     # These two zones are 25 hours apart, so their dates always differ.
     assert on("Pacific/Kiritimati") > on("Pacific/Pago_Pago")

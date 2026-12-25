@@ -1,0 +1,40 @@
+{% set adding = form and not editing %}
+
+{% macro editor(action) %}
+<InlineForm form={{ form }} action={{ action }} cancel_url={{ url_for('events.section') }}>
+  <div class="grid grid-cols-3 gap-3">
+    <Field field={{ form.day }} />
+    <Field field={{ form.month }} />
+    <Field field={{ form.year }} />
+  </div>
+</InlineForm>
+{% endmacro %}
+
+{% macro group(title, events, dated=true) %}
+<h3 class="mt-6 text-sm text-neutral-500 first-of-type:mt-3 dark:text-neutral-400">{{ title }}</h3>
+<ul class="mt-1">
+  {% for event in events %}
+  <li>
+    {% set url = url_for('events.edit', event_id=event.id) %}
+    {% if event is sameas editing %}
+    {{ editor(url) }}
+    {% else %}
+    <div class="flex items-center gap-4">
+      {% if dated %}<span class="w-16 shrink-0 text-neutral-500 tabular-nums dark:text-neutral-400">{{ event.day or "Any day" }}</span>{% endif %}
+      <ItemButton url={{ url }}>{{ event.title }}</ItemButton>
+      <Button variant="quiet" class="-mr-3" hx-post={{ url_for('events.delete', event_id=event.id) }} hx-confirm="Remove this event permanently?" aria-label={{ "Remove " ~ event.title }}>Remove</Button>
+    </div>
+    {% endif %}
+  </li>
+  {% endfor %}
+</ul>
+{% endmacro %}
+
+<Section id="events" title="Events" add_label="Add event" add_url={{ url_for('events.new') }} adding={{ adding }}>
+  {% if adding %}{{ editor(url_for('events.new')) }}{% endif %}
+  {% for month, events in months %}{{ group(month.strftime("%B %Y"), events) }}{% endfor %}
+  {% if outdated %}{{ group("Outdated events", outdated, dated=false) }}{% endif %}
+  {% if not months and not outdated %}
+  <p class="mt-1 py-2 text-neutral-500 dark:text-neutral-400">No events yet.</p>
+  {% endif %}
+</Section>

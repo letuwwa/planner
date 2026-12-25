@@ -1,3 +1,6 @@
+from calendar import monthrange
+from datetime import date
+
 from sqlalchemy import CheckConstraint, Index, String
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 
@@ -16,7 +19,7 @@ class Task(Base):
 
 
 class Event(Base):
-    """A one-time event on a day, or some time in a month when day is empty."""
+    """A one-time event on a day, or on any day of a month when day is empty."""
 
     __tablename__ = "event"
     __table_args__ = (
@@ -30,3 +33,9 @@ class Event(Base):
     year: Mapped[int]
     month: Mapped[int]
     day: Mapped[int | None]
+
+    @property
+    def last_day(self) -> date:
+        """The event is outdated once this day has passed."""
+        day = self.day or monthrange(self.year, self.month)[1]
+        return date(self.year, self.month, day)

@@ -2,14 +2,15 @@
 
 from pathlib import Path
 
+import click
 from alembic import command
 from alembic.config import Config
-from sqlalchemy import Connection, Engine
+from sqlalchemy import Connection, Engine, create_engine
 
 MIGRATIONS = Path(__file__).parent / "migrations"
 
 
-def alembic_config(connection: Connection | None = None) -> Config:
+def _config(connection: Connection) -> Config:
     config = Config()
     config.set_main_option("script_location", str(MIGRATIONS).replace("%", "%%"))
     config.set_main_option("path_separator", "os")
@@ -19,9 +20,15 @@ def alembic_config(connection: Connection | None = None) -> Config:
 
 def upgrade(engine: Engine) -> None:
     with engine.begin() as connection:
-        command.upgrade(alembic_config(connection), "head")
+        command.upgrade(_config(connection), "head")
 
 
-def new_revision(engine: Engine, message: str) -> None:
+@click.command("migration")
+@click.argument("message")
+def migration_command(message: str) -> None:
+    """Generate a migration from changes in models.py."""
+    # Compares with an empty database in memory, so no password is needed.
+    engine = create_engine("sqlite://")
+    upgrade(engine)
     with engine.connect() as connection:
-        command.revision(alembic_config(connection), message=message, autogenerate=True)
+        command.revision(_config(connection), message=message, autogenerate=True)

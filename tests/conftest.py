@@ -28,7 +28,8 @@ def submit(client, page, url=None, **data):
     """Post a form with the CSRF token of the page it is on."""
     html = client.get(page).text
     token = re.search(r'name="csrf_token"[^>]*value="([^"]+)"', html)[1]
-    return client.post(url or page, data={"csrf_token": token, **data})
+    data = {"csrf_token": token, **data}
+    return client.post(url or page, data=data)
 
 
 @pytest.fixture

@@ -1,0 +1,9 @@
+{#def id, title, add_label, add_url, adding=false #}
+{# Every request made inside replaces the whole section with its new state. #}
+<section id="{{ id }}" aria-labelledby="{{ id }}-title" hx-target="this" hx-swap="outerHTML">
+  <div class="flex min-h-9 items-center justify-between">
+    <h2 id="{{ id }}-title" class="text-lg font-medium">{{ title }}</h2>
+    {% if not adding %}<Button variant="quiet" class="-mr-3" hx-get={{ add_url }}>{{ add_label }}</Button>{% endif %}
+  </div>
+  {{ content }}
+</section>

@@ -3,12 +3,11 @@ import secrets
 from pathlib import Path
 
 import jinjax
-from flask import Flask, flash, redirect, request, url_for
+from flask import Flask, flash, redirect, render_template, request, url_for
 from flask_wtf.csrf import CSRFError, CSRFProtect
 
-from . import auth, cli, db, pages
-from .events import routes as events
-from .tasks import routes as tasks
+from . import auth, db, events, tasks
+from .migrate import migration_command
 from .vault import Vault
 
 PACKAGE = Path(__file__).parent
@@ -45,15 +44,20 @@ def create_app(config: dict | None = None) -> Flask:
 
     db.init_app(app)
     auth.init_app(app)
-    app.register_blueprint(pages.bp)
     app.register_blueprint(tasks.bp)
     app.register_blueprint(events.bp)
-    cli.init_app(app)
+    app.cli.add_command(migration_command)
+
+    @app.get("/")
+    def home():
+        return render_template(
+            "home.html", tasks=tasks.section(), events=events.section()
+        )
 
     @app.errorhandler(CSRFError)
     def expired_form(_error):
         flash("That page had expired. Please try again.")
-        target = url_for("pages.home")
+        target = url_for("home")
         if request.headers.get("HX-Request"):
             return "", 200, {"HX-Redirect": target}
         return redirect(target)
@@ -65,7 +69,6 @@ def create_app(config: dict | None = None) -> Flask:
             response.headers["Cache-Control"] = "no-store"
         response.headers["Content-Security-Policy"] = (
             "default-src 'self'; "
-            "script-src 'self' 'unsafe-eval'; "  # Alpine evaluates expressions
             "style-src 'self' 'unsafe-inline'; "
             "img-src 'self' data:; "
             "frame-ancestors 'none'; form-action 'self'; base-uri 'none'"

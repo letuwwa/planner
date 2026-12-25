@@ -5,6 +5,14 @@ keeps everything in a database encrypted with your password.
 
 **There is no password reset. If you forget it, your data is lost.**
 
+## What it does
+
+- **Ongoing:** things without a deadline, like sport or learning a language.
+- **Events:** one-time events on a day, or on any day of a month. Past ones move to
+  "Outdated events".
+
+Removed items are gone for good.
+
 ## Run it
 
 With Docker installed:
@@ -34,11 +42,20 @@ Development data goes to `./data`. The app locks whenever the server reloads.
 
 | Path in `src/planner` | What it holds |
 |---|---|
+| `__init__.py` | App setup and the home page |
 | `vault.py` | Encryption, unlocking, idle lock |
-| `models.py`, `migrations/` | Tables and their history |
-| `auth.py`, `pages.py` | Password pages, and the home page with the calendar |
-| `tasks/`, `events/` | Ongoing tasks, and events on a day or in a month |
+| `auth.py` | Password pages, and locking |
+| `tasks.py`, `events.py` | Routes for the two sections of the home page |
+| `forms.py` | All forms and their checks |
+| `models.py`, `db.py` | Tables, and the database session for a request |
+| `migrate.py`, `migrations/` | Changes to the tables over time |
 | `templates/`, `components/` | Pages, and JinjaX components such as `<Button>` |
+
+The page never reloads: HTMX asks for a section, and its route returns that whole
+section in its new state, with or without an open form.
+
+GitHub runs the same Ruff checks and tests on every push to `main` and on pull
+requests.
 
 After changing `models.py`, generate a migration and review it:
 

@@ -14,3 +14,7 @@ with the same password.
 - Test that the copy opens with the password.
 - Document restoring: stop the app, replace `/data/planner.db` in the volume with
   the backup, start it again. A backup opens with the password it had when made.
+
+## Phone view
+
+A layout designed for small screens.

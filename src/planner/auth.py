@@ -10,36 +10,14 @@ from flask import (
     session,
     url_for,
 )
-from flask_wtf import FlaskForm
-from wtforms import PasswordField
-from wtforms.validators import DataRequired, EqualTo, Length
 
 from .db import get_vault
+from .forms import SetupForm, UnlockForm
 from .vault import TooManyAttempts, VaultExists, WrongPassword
 
 bp = Blueprint("auth", __name__)
 
 PUBLIC = {"static", "auth.setup", "auth.unlock", "auth.heartbeat", "auth.health"}
-
-
-class SetupForm(FlaskForm):
-    password = PasswordField(
-        "Password",
-        validators=[
-            DataRequired("Choose a password."),
-            Length(min=8, message="Use at least 8 characters."),
-        ],
-    )
-    confirm = PasswordField(
-        "Repeat password",
-        validators=[EqualTo("password", "The passwords don't match.")],
-    )
-
-
-class UnlockForm(FlaskForm):
-    password = PasswordField(
-        "Password", validators=[DataRequired("Enter your password.")]
-    )
 
 
 def is_unlocked() -> bool:
@@ -49,7 +27,7 @@ def is_unlocked() -> bool:
 def _start_session(token: str):
     session.clear()
     session["token"] = token
-    return redirect(url_for("pages.home"))
+    return redirect(url_for("home"))
 
 
 @bp.route("/setup", methods=["GET", "POST"])
@@ -70,7 +48,7 @@ def unlock():
     if not get_vault().exists:
         return redirect(url_for("auth.setup"))
     if is_unlocked():
-        return redirect(url_for("pages.home"))
+        return redirect(url_for("home"))
     form = UnlockForm()
     status = 200
     if form.validate_on_submit():

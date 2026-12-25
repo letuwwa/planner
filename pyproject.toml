@@ -21,6 +21,7 @@ build-backend = "uv_build"
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+markers = ["real_today: use the real clock instead of a fixed date"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B"]
