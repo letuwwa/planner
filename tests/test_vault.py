@@ -93,6 +93,36 @@ def test_locks_itself_when_idle(tmp_path):
         _ = vault.engine
 
 
+def test_time_asleep_counts_as_idle(vault, monkeypatch):
+    token = vault.create(PASSWORD)
+    now = time.time()
+    # During sleep only the wall clock moves on.
+    monkeypatch.setattr(time, "time", lambda: now + vault.idle_seconds - 60)
+    assert vault.accepts(token)
+    monkeypatch.setattr(time, "time", lambda: now + vault.idle_seconds + 1)
+    assert not vault.accepts(token)
+    with pytest.raises(VaultError):
+        _ = vault.engine
+
+
+def test_locks_after_waking_without_any_request(vault, monkeypatch):
+    monkeypatch.setattr(vault_module, "IDLE_CHECK_SECONDS", 0.1)
+    vault.create(PASSWORD)
+    now = time.time()
+    monkeypatch.setattr(time, "time", lambda: now + vault.idle_seconds + 1)
+    time.sleep(0.4)
+    with pytest.raises(VaultError):
+        _ = vault.engine
+
+
+def test_setting_the_clock_back_does_not_extend_it(tmp_path, monkeypatch):
+    vault = Vault(tmp_path / "planner.db", idle_seconds=0.3)
+    token = vault.create(PASSWORD)
+    monkeypatch.setattr(time, "time", lambda: 0.0)
+    time.sleep(0.4)
+    assert not vault.accepts(token)
+
+
 def test_update_runs_on_unlock_and_leaves_no_copy(vault):
     vault.create(PASSWORD)
     with vault.engine.begin() as connection:

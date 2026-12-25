@@ -25,6 +25,7 @@ SALT_BYTES = 16
 KDF_ITERATIONS = 256_000  # SQLCipher 4 default
 FREE_ATTEMPTS = 5
 MAX_DELAY_SECONDS = 60
+IDLE_CHECK_SECONDS = 30
 
 
 class VaultError(Exception):
@@ -58,7 +59,7 @@ class Vault:
         self._engine: Engine | None = None
         self._key: bytes | None = None
         self._token: str | None = None
-        self._last_used = 0.0
+        self._last_used = (0.0, 0.0)
         self._timer: threading.Timer | None = None
         self._failures = 0
         self._blocked_until = 0.0
@@ -151,7 +152,7 @@ class Vault:
             return hmac.compare_digest(token, self._token)
 
     def touch(self) -> None:
-        self._last_used = time.monotonic()
+        self._last_used = (time.monotonic(), time.time())
 
     def _connect(self, path: Path, key: bytes, salt: bytes) -> Engine:
         def creator():
@@ -184,9 +185,15 @@ class Vault:
             self._blocked_until = time.monotonic() + delay
 
     def _idle_left(self) -> float:
-        return self._last_used + self.idle_seconds - time.monotonic()
+        # The monotonic clock stops while the computer sleeps, and the wall clock can
+        # be set back, so trust whichever says that more time has passed.
+        monotonic, wall = self._last_used
+        idle = max(time.monotonic() - monotonic, time.time() - wall)
+        return self.idle_seconds - idle
 
     def _start_timer(self, delay: float) -> None:
+        # Timers also stop during sleep. Short ones lock soon after waking up.
+        delay = min(delay, IDLE_CHECK_SECONDS)
         self._timer = threading.Timer(delay, self._on_timer)
         self._timer.daemon = True
         self._timer.start()
