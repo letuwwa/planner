@@ -19,11 +19,9 @@
     {% if event is sameas editing %}
     {{ editor(url) }}
     {% else %}
-    <div class="flex items-center gap-4">
+    <Item title={{ event.title }} edit_url={{ url }} remove_url={{ url_for('events.delete', event_id=event.id) }}>
       {% if dated %}<span class="w-16 shrink-0 text-neutral-500 tabular-nums dark:text-neutral-400">{{ event.day or "Any day" }}</span>{% endif %}
-      <ItemButton url={{ url }}>{{ event.title }}</ItemButton>
-      <Button variant="quiet" class="-mr-3" hx-post={{ url_for('events.delete', event_id=event.id) }} hx-confirm="Remove this event permanently?" aria-label={{ "Remove " ~ event.title }}>Remove</Button>
-    </div>
+    </Item>
     {% endif %}
   </li>
   {% endfor %}

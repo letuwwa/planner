@@ -36,6 +36,9 @@ def create_app(config: dict | None = None) -> Flask:
 
     CSRFProtect(app)
 
+    # Flask only escapes values in .html files by default, not in .jinja components.
+    app.jinja_env.autoescape = True
+
     # Copies the template globals, so it goes after anything that adds some.
     catalog = jinjax.Catalog(jinja_env=app.jinja_env)
     catalog.add_folder(PACKAGE / "components")

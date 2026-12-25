@@ -151,9 +151,24 @@ def test_outdated_events(unlocked, monkeypatch):
     assert "Outdated events" not in unlocked.get("/").text
 
 
-def test_every_event_has_a_remove_button(unlocked):
+def test_every_item_has_a_remove_button(unlocked):
+    submit_part(unlocked, "/tasks/new", title="Sport")
     submit_part(unlocked, "/events/new", title="Trip", year=2027, month=2, day=1)
-    assert 'hx-post="/events/1/delete"' in unlocked.get("/").text
+    page = unlocked.get("/").text
+    assert 'hx-post="/tasks/1/delete"' in page
+    assert 'hx-post="/events/1/delete"' in page
+
+
+@pytest.mark.parametrize("kind", ["tasks", "events"])
+def test_titles_are_escaped(unlocked, kind):
+    title = """<script>alert("x")</script>' onclick='y"""
+    data = {"title": title, "year": 2027, "month": 2, "day": 1}
+    submit_part(unlocked, f"/{kind}/new", **data)
+    for url in ("/", f"/{kind}/1"):
+        page = unlocked.get(url).text
+        assert "&lt;script&gt;alert(" in page
+        assert ">" + title not in page
+        assert '"x"' not in page
 
 
 def test_migration_command(app, monkeypatch, tmp_path):
