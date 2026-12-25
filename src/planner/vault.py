@@ -159,6 +159,8 @@ class Vault:
             connection = sqlcipher.connect(str(path), check_same_thread=False)
             connection.execute(f"PRAGMA key = \"x'{key.hex()}{salt.hex()}'\"")
             connection.execute("PRAGMA foreign_keys = ON")
+            # Overwrite deleted rows instead of leaving them in free pages.
+            connection.execute("PRAGMA secure_delete = ON")
             # Keep temporary tables out of unencrypted files.
             connection.execute("PRAGMA temp_store = MEMORY")
             return connection

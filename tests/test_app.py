@@ -16,7 +16,7 @@ def test_setup_validation(client, vault):
 
 def test_setup_lock_unlock(unlocked):
     home = unlocked.get("/")
-    assert "Your goals" in home.text
+    assert "Ongoing" in home.text
     assert "<Button" not in home.text and "<Flashes" not in home.text
     assert home.headers["Cache-Control"] == "no-store"
 

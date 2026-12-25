@@ -12,6 +12,7 @@ dependencies = [
     "jinjax>=0.69",
     "sqlalchemy>=2.1.10",
     "sqlcipher3>=0.7.0",
+    "tzdata>=2026.6",
 ]
 
 [build-system]

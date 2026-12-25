@@ -97,7 +97,9 @@ def test_locks_itself_when_idle(tmp_path):
 def test_upgrade_keeps_a_backup(vault):
     vault.create(PASSWORD)
     with vault.engine.begin() as connection:
-        connection.execute(text("DELETE FROM alembic_version"))
+        connection.execute(text("DROP TABLE event"))
+        connection.execute(text("DROP TABLE task"))
+        connection.execute(text("UPDATE alembic_version SET version_num = '0001'"))
     vault.lock()
     vault.unlock(PASSWORD)
     assert current_revision(vault.engine) == head_revision()

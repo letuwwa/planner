@@ -1,6 +1,12 @@
-{#def type="button", variant="primary" #}
+{#def type="button", variant="primary", href="" #}
 {% set look = {
   "primary": "bg-emerald-700 text-white hover:bg-emerald-800",
   "quiet": "hover:bg-stone-200 dark:hover:bg-stone-800",
+  "danger": "text-red-700 hover:bg-red-100 dark:text-red-400 dark:hover:bg-red-950",
 }[variant] %}
-<button type="{{ type }}" {{ attrs.render(class="cursor-pointer rounded-lg px-3 py-2 text-sm font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600 " ~ look) }}>{{ content }}</button>
+{% set classes = "inline-block cursor-pointer rounded-lg px-3 py-2 text-center text-sm font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600 " ~ look %}
+{% if href -%}
+<a href="{{ href }}" {{ attrs.render(class=classes) }}>{{ content }}</a>
+{%- else -%}
+<button type="{{ type }}" {{ attrs.render(class=classes) }}>{{ content }}</button>
+{%- endif %}

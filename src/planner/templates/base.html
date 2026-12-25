@@ -6,6 +6,7 @@
   <title>{% block title %}Planner{% endblock %}</title>
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="{{ url_for('static', filename='app.css') }}">
+  <script src="{{ url_for('static', filename='timezone.js') }}"></script>
   {% block head %}{% endblock %}
 </head>
 <body class="min-h-full bg-stone-50 text-stone-900 antialiased dark:bg-stone-950 dark:text-stone-100" {% block body_attrs %}{% endblock %}>

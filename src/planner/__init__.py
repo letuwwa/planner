@@ -7,6 +7,8 @@ from flask import Flask, flash, redirect, request, url_for
 from flask_wtf.csrf import CSRFError, CSRFProtect
 
 from . import auth, cli, db, pages
+from .events import routes as events
+from .tasks import routes as tasks
 from .vault import Vault
 
 PACKAGE = Path(__file__).parent
@@ -33,15 +35,19 @@ def create_app(config: dict | None = None) -> Flask:
         idle_seconds=app.config["IDLE_MINUTES"] * 60,
     )
 
+    CSRFProtect(app)
+
+    # Copies the template globals, so it goes after anything that adds some.
     catalog = jinjax.Catalog(jinja_env=app.jinja_env)
     catalog.add_folder(PACKAGE / "components")
     app.jinja_env.add_extension(jinjax.JinjaX)
     app.jinja_env.globals["catalog"] = catalog
 
-    CSRFProtect(app)
     db.init_app(app)
     auth.init_app(app)
     app.register_blueprint(pages.bp)
+    app.register_blueprint(tasks.bp)
+    app.register_blueprint(events.bp)
     cli.init_app(app)
 
     @app.errorhandler(CSRFError)

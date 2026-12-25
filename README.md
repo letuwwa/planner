@@ -36,7 +36,8 @@ Development data goes to `./data`. The app locks whenever the server reloads.
 |---|---|
 | `vault.py` | Encryption, unlocking, idle lock |
 | `models.py`, `migrations/` | Tables and their history |
-| `auth.py`, `pages.py` | Routes |
+| `auth.py`, `pages.py` | Password pages, and the home page with the calendar |
+| `tasks/`, `events/` | Ongoing tasks, and events on a day or in a month |
 | `templates/`, `components/` | Pages, and JinjaX components such as `<Button>` |
 
 After changing `models.py`, generate a migration and review it:
