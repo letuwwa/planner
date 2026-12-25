@@ -1,0 +1,6 @@
+{#def type="button", variant="primary" #}
+{% set look = {
+  "primary": "bg-emerald-700 text-white hover:bg-emerald-800",
+  "quiet": "hover:bg-stone-200 dark:hover:bg-stone-800",
+}[variant] %}
+<button type="{{ type }}" {{ attrs.render(class="cursor-pointer rounded-lg px-3 py-2 text-sm font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600 " ~ look) }}>{{ content }}</button>

@@ -1,0 +1,71 @@
+import os
+import secrets
+from pathlib import Path
+
+import jinjax
+from flask import Flask, flash, redirect, request, url_for
+from flask_wtf.csrf import CSRFError, CSRFProtect
+
+from . import auth, cli, db, pages
+from .vault import Vault
+
+PACKAGE = Path(__file__).parent
+
+
+def create_app(config: dict | None = None) -> Flask:
+    app = Flask(__name__)
+    app.config.update(
+        # New on every start: a restart locks the database, so old cookies are useless.
+        SECRET_KEY=secrets.token_hex(32),
+        SESSION_COOKIE_NAME="planner_session",
+        SESSION_COOKIE_HTTPONLY=True,
+        SESSION_COOKIE_SAMESITE="Strict",
+        WTF_CSRF_TIME_LIMIT=None,
+        # Stops other websites reaching the app through a DNS name they control.
+        TRUSTED_HOSTS=["localhost", "127.0.0.1"],
+        DATA_DIR=os.environ.get("PLANNER_DATA_DIR", "data"),
+        IDLE_MINUTES=float(os.environ.get("PLANNER_IDLE_MINUTES", "15")),
+    )
+    app.config.update(config or {})
+
+    app.extensions["vault"] = Vault(
+        Path(app.config["DATA_DIR"]).resolve() / "planner.db",
+        idle_seconds=app.config["IDLE_MINUTES"] * 60,
+    )
+
+    catalog = jinjax.Catalog(jinja_env=app.jinja_env)
+    catalog.add_folder(PACKAGE / "components")
+    app.jinja_env.add_extension(jinjax.JinjaX)
+    app.jinja_env.globals["catalog"] = catalog
+
+    CSRFProtect(app)
+    db.init_app(app)
+    auth.init_app(app)
+    app.register_blueprint(pages.bp)
+    cli.init_app(app)
+
+    @app.errorhandler(CSRFError)
+    def expired_form(_error):
+        flash("That page had expired. Please try again.")
+        target = url_for("pages.home")
+        if request.headers.get("HX-Request"):
+            return "", 200, {"HX-Redirect": target}
+        return redirect(target)
+
+    @app.after_request
+    def security_headers(response):
+        if request.endpoint != "static":
+            # Keeps private pages out of the browser cache after locking.
+            response.headers["Cache-Control"] = "no-store"
+        response.headers["Content-Security-Policy"] = (
+            "default-src 'self'; "
+            "script-src 'self' 'unsafe-eval'; "  # Alpine evaluates expressions
+            "style-src 'self' 'unsafe-inline'; "
+            "img-src 'self' data:; "
+            "frame-ancestors 'none'; form-action 'self'; base-uri 'none'"
+        )
+        response.headers["X-Content-Type-Options"] = "nosniff"
+        response.headers["Referrer-Policy"] = "same-origin"
+        return response
+
+    return app

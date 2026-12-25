@@ -1,0 +1,14 @@
+{% extends "gate.html" %}
+{% block title %}Set a password · Planner{% endblock %}
+{% block heading %}Set a password{% endblock %}
+{% block form %}
+<p class="mt-2 text-stone-600 dark:text-stone-400">
+  It encrypts everything you save here. There is no reset: if you forget it, your data is lost.
+</p>
+<form method="post" class="mt-6 space-y-4">
+  {{ form.csrf_token }}
+  <Field field={{ form.password }} autocomplete="new-password" autofocus={{ true }} hint="At least 8 characters. A few random words work well." />
+  <Field field={{ form.confirm }} autocomplete="new-password" />
+  <Button type="submit" class="w-full">Create planner</Button>
+</form>
+{% endblock %}

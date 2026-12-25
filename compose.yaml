@@ -1,0 +1,18 @@
+services:
+  planner:
+    build: .
+    image: planner
+    ports:
+      # 127.0.0.1 keeps it private to this computer. Do not remove it.
+      - "127.0.0.1:${PLANNER_PORT:-8000}:8000"
+    environment:
+      PLANNER_IDLE_MINUTES: "${PLANNER_IDLE_MINUTES:-15}"
+    volumes:
+      - data:/data
+    restart: unless-stopped
+    init: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+
+volumes:
+  data:
