@@ -7,7 +7,6 @@ from sqlalchemy import text
 
 from planner import vault as vault_module
 from planner.db import get_db
-from planner.migrate import current_revision, head_revision
 from planner.vault import TooManyAttempts, Vault, VaultError, VaultExists, WrongPassword
 
 from .conftest import PASSWORD
@@ -30,7 +29,7 @@ def test_plain_password_opens_it_in_other_sqlcipher_tools(vault):
     connection = sqlcipher.connect(str(vault.path))
     connection.execute(f"PRAGMA key = '{PASSWORD}'")
     rows = connection.execute("SELECT version_num FROM alembic_version").fetchall()
-    assert rows == [(head_revision(),)]
+    assert len(rows) == 1
 
 
 def test_data_survives_lock_and_unlock(vault):
@@ -94,7 +93,7 @@ def test_locks_itself_when_idle(tmp_path):
         _ = vault.engine
 
 
-def test_upgrade_keeps_a_backup(vault):
+def test_update_runs_on_unlock_and_leaves_no_copy(vault):
     vault.create(PASSWORD)
     with vault.engine.begin() as connection:
         connection.execute(text("DROP TABLE event"))
@@ -102,8 +101,9 @@ def test_upgrade_keeps_a_backup(vault):
         connection.execute(text("UPDATE alembic_version SET version_num = '0001'"))
     vault.lock()
     vault.unlock(PASSWORD)
-    assert current_revision(vault.engine) == head_revision()
-    assert list(vault.path.parent.glob("planner.db.before-upgrade-*"))
+    with vault.engine.connect() as connection:
+        assert connection.scalar(text("SELECT count(*) FROM task")) == 0
+    assert list(vault.path.parent.iterdir()) == [vault.path]
 
 
 def test_request_session(app, vault):

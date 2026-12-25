@@ -46,4 +46,4 @@ After changing `models.py`, generate a migration and review it:
 uv run flask --app planner migration "add goals"
 ```
 
-Migrations run at the next unlock, after an automatic copy of the database.
+Migrations run at the next unlock. No copy of the database is made first.

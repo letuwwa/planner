@@ -9,7 +9,6 @@ import hashlib
 import hmac
 import os
 import secrets
-import shutil
 import threading
 import time
 import unicodedata
@@ -20,7 +19,7 @@ from sqlalchemy import Engine, create_engine
 from sqlalchemy.exc import DatabaseError
 from sqlalchemy.pool import QueuePool
 
-from .migrate import current_revision, head_revision, upgrade
+from .migrate import upgrade
 
 SALT_BYTES = 16
 KDF_ITERATIONS = 256_000  # SQLCipher 4 default
@@ -127,7 +126,7 @@ class Vault:
                 raise WrongPassword from None
 
             try:
-                self._migrate(engine)
+                upgrade(engine)
             except Exception:
                 engine.dispose()
                 raise
@@ -168,14 +167,6 @@ class Vault:
         return create_engine(
             "sqlite://", module=sqlcipher, creator=creator, poolclass=QueuePool
         )
-
-    def _migrate(self, engine: Engine) -> None:
-        revision = current_revision(engine)
-        if revision == head_revision():
-            return
-        backup = self.path.with_name(f"{self.path.name}.before-upgrade-{revision}")
-        shutil.copy2(self.path, backup)
-        upgrade(engine)
 
     def _open(self, engine: Engine, key: bytes) -> str:
         self._engine = engine
