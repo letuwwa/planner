@@ -9,7 +9,7 @@
 {% block body_attrs %}hx-headers='{"X-CSRFToken": "{{ csrf_token() }}"}'{% endblock %}
 {% block body %}
 <header class="border-b border-neutral-200 dark:border-neutral-800">
-  <div class="mx-auto flex max-w-xl items-center justify-between px-6 py-3">
+  <div class="mx-auto flex max-w-5xl items-center justify-between px-6 py-3">
     <h1 class="font-semibold">Planner</h1>
     <form method="post" action="{{ url_for('auth.lock') }}">
       <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
@@ -17,9 +17,11 @@
     </form>
   </div>
 </header>
-<main class="mx-auto max-w-xl space-y-14 px-6 py-10">
+<main class="mx-auto max-w-5xl px-6 py-10">
   <Flashes />
-  {{ tasks }}
-  {{ events }}
+  <div class="grid gap-x-16 gap-y-14 md:grid-cols-2">
+    {{ tasks }}
+    {{ events }}
+  </div>
 </main>
 {% endblock %}
