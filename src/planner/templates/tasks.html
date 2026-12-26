@@ -6,7 +6,7 @@
 </InlineForm>
 {% endmacro %}
 
-<Section id="tasks" title="Ongoing" add_label="Add task" add_url={{ '' if adding else url_for('tasks.new') }}>
+<Section id="tasks" title="Ongoing" add_label="Add task" add_url={{ '' if adding else url_for('tasks.new') }} hx-get={{ url_for('tasks.section') }} hx-trigger="skills-changed from:body">
   {% if adding %}{{ editor(url_for('tasks.new')) }}{% endif %}
   <ul class="mt-1" {% if not form %}data-reorder-url="{{ url_for('tasks.reorder') }}"{% endif %}>
     {% for task in tasks %}
@@ -15,7 +15,7 @@
       {% if task is sameas editing %}
       {{ editor(url) }}
       {% else %}
-      <Item title={{ task.title }} edit_url={{ url }} remove_url={{ url_for('tasks.delete', task_id=task.id) }} />
+      <Item title={{ task.title }} note={{ task.skill.title if task.skill else '' }} draggable={{ not form }} edit_url={{ url }} remove_url={{ url_for('tasks.delete', task_id=task.id) }} />
       {% endif %}
     </li>
     {% else %}

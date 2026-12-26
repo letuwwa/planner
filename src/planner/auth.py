@@ -3,7 +3,6 @@
 from flask import (
     Blueprint,
     Flask,
-    flash,
     redirect,
     render_template,
     request,
@@ -69,7 +68,6 @@ def unlock():
 def lock():
     get_vault().lock()
     session.clear()
-    flash("Locked.")
     return redirect(url_for("auth.unlock"))
 
 

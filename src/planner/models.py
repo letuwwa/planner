@@ -16,7 +16,10 @@ class Skill(Base):
 
     id: Mapped[int] = mapped_column(primary_key=True)
     title: Mapped[str] = mapped_column(String(200))
-    tasks: Mapped[list["Task"]] = relationship(passive_deletes=True)
+    position: Mapped[int] = mapped_column(server_default="0")
+    tasks: Mapped[list["Task"]] = relationship(
+        back_populates="skill", passive_deletes=True
+    )
 
 
 class Task(Base):
@@ -30,6 +33,7 @@ class Task(Base):
     skill_id: Mapped[int | None] = mapped_column(
         ForeignKey("skill.id", ondelete="SET NULL"), index=True
     )
+    skill: Mapped[Skill | None] = relationship(back_populates="tasks")
 
 
 class Event(Base):

@@ -63,7 +63,7 @@ def test_skill_add_edit_delete(unlocked, vault):
     page = submit_part(unlocked, "/skills/new", title="Listening")
     assert "Listening" in page and "<form" not in page
     submit_part(unlocked, "/skills/1", title="Speaking")
-    assert rows(vault, "skill") == [(1, "Speaking")]
+    assert rows(vault, "skill") == [(1, "Speaking", 1)]
     submit_part(unlocked, "/skills/1", "/skills/1/delete")
     assert rows(vault, "skill") == []
 
@@ -93,23 +93,35 @@ def test_removing_a_linked_skill_or_task_keeps_the_other(unlocked, vault):
     submit_part(unlocked, "/skills/new", "/skills/1/delete")
     submit_part(unlocked, "/skills/new", "/tasks/2/delete")
     assert rows(vault, "task") == [(1, "Podcasts", 1, None)]
-    assert rows(vault, "skill") == [(2, "Listening")]
+    assert rows(vault, "skill") == [(2, "Listening", 2)]
 
 
-def test_reorder_tasks(unlocked):
+@pytest.mark.parametrize("kind", ["tasks", "skills"])
+def test_reorder(unlocked, kind):
     for title in ("Aaa", "Bbb", "Ccc"):
-        submit_part(unlocked, "/tasks/new", title=title)
+        submit_part(unlocked, f"/{kind}/new", title=title)
 
     def order(page):
         return sorted(("Aaa", "Bbb", "Ccc"), key=page.index)
 
     # 9 no longer exists, and 2 was added in another tab.
-    page = submit_part(unlocked, "/tasks/new", "/tasks/order", id=[3, 9, 1])
+    page = submit_part(unlocked, f"/{kind}/new", f"/{kind}/order", id=[3, 9, 1])
     assert order(page) == ["Ccc", "Aaa", "Bbb"]
-    submit_part(unlocked, "/tasks/new", title="Ddd")
-    page = part(unlocked, "/tasks/")
+    submit_part(unlocked, f"/{kind}/new", title="Ddd")
+    page = part(unlocked, f"/{kind}/")
     assert order(page) == ["Ccc", "Aaa", "Bbb"]
     assert page.index("Ddd") > page.index("Bbb")
+
+
+def test_task_shows_its_skill(unlocked):
+    submit_part(unlocked, "/skills/new", title="Listening")
+    page = submit_part(unlocked, "/tasks/new", title="Study Spanish")
+    assert "Listening" not in page
+    page = submit_part(unlocked, "/tasks/1", title="Study Spanish", skill_id=1)
+    assert "Listening" in page
+    response = submit(unlocked, "/skills/1", title="Speaking")
+    assert response.headers["HX-Trigger"] == "skills-changed"
+    assert "Speaking" in part(unlocked, "/tasks/")
 
 
 def test_task_changes_refresh_the_skills(unlocked):

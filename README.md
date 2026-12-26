@@ -8,6 +8,7 @@ keeps everything in a database encrypted with your password.
 ## What it does
 
 - **Skills:** what you want to get better at. Those without an ongoing task are dimmed.
+  Drag them to change the order.
 - **Ongoing:** things without a deadline, like sport or learning a language. Each can
   be linked to a skill. Drag them to change the order.
 - **Events:** one-time events on a day, or on any day of a month. Past ones move to

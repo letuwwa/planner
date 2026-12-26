@@ -1,1 +1,62 @@
 @import "tailwindcss" source("..");
+
+@theme {
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+
+  /* Sand. Every colour in the app comes from this scale, except red for errors. */
+  --color-neutral-50: oklch(0.978 0.0096 85);
+  --color-neutral-100: oklch(0.955 0.016 85);
+  --color-neutral-200: oklch(0.905 0.0256 85);
+  --color-neutral-300: oklch(0.845 0.036 85);
+  --color-neutral-400: oklch(0.7 0.056 85);
+  --color-neutral-500: oklch(0.53 0.068 85);
+  --color-neutral-600: oklch(0.45 0.068 85);
+  --color-neutral-700: oklch(0.41 0.072 85);
+  --color-neutral-800: oklch(0.38 0.072 85);
+  --color-neutral-900: oklch(0.25 0.036 85);
+  --color-neutral-950: oklch(0.17 0.0176 85);
+}
+
+/* Lines between the columns of the home page: two on medium screens, three on wide. */
+@media (width >= 48rem) {
+  .columns > :nth-child(2)::before {
+    content: "";
+    @apply absolute inset-y-0 -left-7 w-px bg-neutral-200 dark:bg-neutral-800;
+  }
+}
+@media (width >= 64rem) {
+  .columns > :nth-child(3)::before {
+    content: "";
+    @apply absolute inset-y-0 -left-7 w-px bg-neutral-200 dark:bg-neutral-800;
+  }
+}
+
+/* Bundled, so that it looks the same everywhere and works offline. */
+@font-face {
+  font-family: "Inter";
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("fonts/inter-cyrillic-ext.woff2") format("woff2");
+  unicode-range: U+0, U+20, U+A0, U+460-479, U+480-48F, U+492-49D, U+4A0-4AF, U+4B2-4FF, U+52F, U+20B4, U+2DFF, U+A69F;
+}
+@font-face {
+  font-family: "Inter";
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("fonts/inter-cyrillic.woff2") format("woff2");
+  unicode-range: U+0, U+20, U+A0, U+301, U+400-45F, U+490-491, U+4B0-4B1, U+2116;
+}
+@font-face {
+  font-family: "Inter";
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("fonts/inter-latin-ext.woff2") format("woff2");
+  unicode-range: U+0, U+20, U+A0, U+100-130, U+132-148, U+14A-151, U+154-1C3, U+1C5-254, U+256-27B, U+27E-284, U+286-290, U+292-2A4, U+2A6-2BA, U+2BC-2C5, U+2C7-2CC, U+2CE-2D7, U+2DD-301, U+303-304, U+308-309, U+323, U+1D00, U+1D0D, U+1D1B, U+1D43, U+1D47-1D49, U+1D4D, U+1D4F-1D50, U+1D52, U+1D56-1D58, U+1D5B, U+1D62-1D65, U+1D9C, U+1DA0, U+1DBB, U+1DBF, U+1E00-1E9B, U+1E9D-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20AF, U+20B1-20B5, U+20B8-20BA, U+20BC-20BF, U+2113, U+2C7C, U+2C7F, U+A7FF;
+}
+@font-face {
+  font-family: "Inter";
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("fonts/inter-latin.woff2") format("woff2");
+  unicode-range: U+0, U+20-7E, U+A0-AC, U+AE-FF, U+131, U+152-153, U+2BB-2BC, U+2C6, U+2DA, U+2DC, U+300-301, U+303-304, U+308-309, U+323, U+2002, U+2009, U+200B, U+2013-2014, U+2018-201A, U+201C-201E, U+2022, U+2026, U+2032-2033, U+2039-203A, U+2044, U+20AC, U+2122, U+2191, U+2193, U+2212, U+FEFF;
+}

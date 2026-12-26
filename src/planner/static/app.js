@@ -49,3 +49,10 @@ htmx.onLoad(() => {
     });
   }
 });
+
+// Sections reload when another one changes. Not while a form is open in them, though:
+// that would lose what is being typed.
+document.body.addEventListener("htmx:beforeRequest", (event) => {
+  const { elt } = event.detail;
+  if (elt.matches("section") && elt.querySelector("form")) event.preventDefault();
+});

@@ -1,7 +1,12 @@
-{#def title, edit_url, remove_url, dim=false #}
+{#def title, edit_url, remove_url, note="", dim=false, draggable=false #}
 {# Remove appears when pointing at the row or tabbing to it. Touch screens cannot point, so there it always shows. #}
-<div class="group flex items-center gap-4">
+<div class="group relative flex items-center gap-4">
+  {% if draggable %}
+  <svg aria-hidden="true" viewBox="0 0 8 14" fill="currentColor" class="absolute -left-5 box-content h-3.5 w-2 cursor-grab p-1.5 text-neutral-400 opacity-0 group-hover:opacity-100 [@media(hover:none)]:opacity-100">
+    {% for y in (2, 7, 12) %}<circle cx="1.5" cy="{{ y }}" r="1.2" /><circle cx="6.5" cy="{{ y }}" r="1.2" />{% endfor %}
+  </svg>
+  {% endif %}
   {{ content }}
-  <button type="button" hx-get="{{ edit_url }}" class="w-full cursor-pointer rounded py-2 text-left wrap-anywhere focus-visible:outline-2 focus-visible:outline-neutral-500 {{ 'text-neutral-500 hover:text-neutral-900 dark:hover:text-neutral-100' if dim else 'hover:text-neutral-500 dark:hover:text-neutral-400' }}">{{ title }}</button>
-  <Button variant="quiet" class="-mr-3 opacity-0 group-hover:opacity-100 focus-visible:opacity-100 [@media(hover:none)]:opacity-100" hx-post={{ remove_url }} hx-confirm="Remove this permanently?" aria-label={{ "Remove " ~ title }}>Remove</Button>
+  <button type="button" hx-get="{{ edit_url }}" class="w-full cursor-pointer rounded py-2 text-left wrap-anywhere focus-visible:outline-2 focus-visible:outline-neutral-500 {{ 'text-neutral-500 hover:text-neutral-900 dark:hover:text-neutral-100' if dim else 'hover:text-neutral-500 dark:hover:text-neutral-400' }}">{{ title }}{% if note %}<span class="block text-xs text-neutral-500 dark:text-neutral-400">{{ note }}</span>{% endif %}</button>
+  <Button variant="faint" class="-mr-3 opacity-0 group-hover:opacity-100 focus-visible:opacity-100 [@media(hover:none)]:opacity-100" hx-post={{ remove_url }} hx-confirm="Remove this permanently?" aria-label={{ "Remove " ~ title }}>Remove</Button>
 </div>

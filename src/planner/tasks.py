@@ -2,11 +2,12 @@
 
 from collections.abc import Sequence
 
-from flask import Blueprint, render_template, request
+from flask import Blueprint, render_template
 from markupsafe import Markup
 from sqlalchemy import select
+from sqlalchemy.orm import joinedload
 
-from .db import get_db
+from .db import get_db, next_position, save_order
 from .forms import TaskForm
 from .models import Task
 from .skills import all_skills
@@ -15,7 +16,8 @@ bp = Blueprint("tasks", __name__, url_prefix="/tasks")
 
 
 def all_tasks() -> Sequence[Task]:
-    return get_db().scalars(select(Task).order_by(Task.position, Task.id)).all()
+    query = select(Task).order_by(Task.position, Task.id)
+    return get_db().scalars(query.options(joinedload(Task.skill))).all()
 
 
 @bp.get("/")
@@ -36,8 +38,7 @@ def new():
     form = TaskForm(all_skills())
     if not form.validate_on_submit():
         return section(form)
-    tasks = all_tasks()
-    task = Task(position=tasks[-1].position + 1 if tasks else 1)
+    task = Task(position=next_position(all_tasks()))
     form.populate_obj(task)
     get_db().add(task)
     get_db().commit()
@@ -68,11 +69,5 @@ def delete(task_id: int):
 
 @bp.post("/order")
 def reorder():
-    ids = request.form.getlist("id", type=int)
-    order = {task_id: index for index, task_id in enumerate(ids)}
-    # Tasks added in another tab are not in the list, and stay at the end.
-    tasks = sorted(all_tasks(), key=lambda task: order.get(task.id, len(order)))
-    for position, task in enumerate(tasks, start=1):
-        task.position = position
-    get_db().commit()
-    return _changed()
+    save_order(all_tasks())
+    return section()

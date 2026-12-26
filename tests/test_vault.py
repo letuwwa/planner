@@ -146,7 +146,7 @@ def test_update_keeps_data_and_leaves_no_copy(vault):
         tasks = connection.execute(text("SELECT title, position, skill_id FROM task"))
         assert tasks.all() == [("Sport", 1, None), ("Chess", 2, 1)]
         skills = connection.execute(text("SELECT * FROM skill"))
-        assert skills.all() == [(1, "Endgames"), (2, "Openings")]
+        assert skills.all() == [(1, "Endgames", 1), (2, "Openings", 2)]
     assert list(vault.path.parent.iterdir()) == [vault.path]
 
 
