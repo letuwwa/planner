@@ -35,8 +35,7 @@ Your data is in a Docker volume and survives restarts and updates.
 Needs [uv](https://docs.astral.sh/uv/).
 
 ```sh
-scripts/tailwind.sh --watch                      # rebuilds the CSS, keep running
-uv run flask --app planner run --debug -p 8000   # in a second terminal
+uv run flask --app planner run --debug -p 8000
 uv run pytest
 uv run ruff check . && uv run ruff format .
 ```
@@ -53,6 +52,7 @@ Development data goes to `./data`. The app locks whenever the server reloads.
 | `models.py`, `db.py` | Tables, and the database session for a request |
 | `migrate.py`, `migrations/` | Changes to the tables over time |
 | `templates/`, `components/` | Pages, and JinjaX components such as `<Button>` |
+| `static/app.css` | All styles, with the colours listed at the top. No build step |
 
 The page never reloads: HTMX asks for a section, and its route returns that whole
 section in its new state, with or without an open form.

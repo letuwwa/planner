@@ -2,7 +2,7 @@
 
 {% macro editor(action) %}
 <InlineForm form={{ form }} action={{ action }} cancel_url={{ url_for('events.section') }}>
-  <div class="grid grid-cols-[4fr_5fr] gap-3">
+  <div class="date-fields">
     <Field field={{ form.day }} />
     <Field field={{ form.month }} />
     <Field field={{ form.year }} />
@@ -19,7 +19,7 @@
     {{ editor(url) }}
     {% else %}
     <Item title={{ event.title }} edit_url={{ url }} remove_url={{ url_for('events.delete', event_id=event.id) }}>
-      {% if dated %}<span class="w-16 shrink-0 text-neutral-500 tabular-nums dark:text-neutral-400">{{ event.day or "Any day" }}</span>{% endif %}
+      {% if dated %}<span class="item-day">{{ event.day or "Any day" }}</span>{% endif %}
     </Item>
     {% endif %}
   </li>
@@ -32,6 +32,6 @@
   {% for month, events in months %}{{ group(month.strftime("%B %Y"), events) }}{% endfor %}
   {% if outdated %}{{ group("Outdated events", outdated, dated=false) }}{% endif %}
   {% if not months and not outdated %}
-  <p class="mt-1 py-2 text-neutral-500 dark:text-neutral-400">No events yet.</p>
+  <p class="list empty">No events yet.</p>
   {% endif %}
 </Section>

@@ -30,7 +30,7 @@ htmx.onLoad(() => {
     if (Sortable.get(list)) continue;
     Sortable.create(list, {
       animation: 150,
-      ghostClass: "opacity-30",
+      ghostClass: "dragged",
       // Firefox cannot start its built-in dragging on a button.
       forceFallback: true,
       fallbackTolerance: 5,

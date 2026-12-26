@@ -1,9 +1,7 @@
 .venv/
-.bin/
 __pycache__/
 .pytest_cache/
 .ruff_cache/
 data/
 *.db
 *.db.*
-src/planner/static/app.css

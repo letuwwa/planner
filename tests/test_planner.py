@@ -69,7 +69,7 @@ def test_skill_add_edit_delete(unlocked, vault):
 
 
 def test_link_a_task_to_a_skill(unlocked, vault):
-    dim = "text-neutral-500 hover:text-neutral-900"
+    dim = "item-title dim"
     submit_part(unlocked, "/skills/new", title="Listening")
     assert dim in part(unlocked, "/skills/")
 

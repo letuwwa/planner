@@ -1,9 +1,9 @@
 {#def form, action, cancel_url #}
-<form hx-post="{{ action }}" class="my-3 space-y-4 rounded-lg border border-neutral-200 bg-white p-4 dark:border-neutral-800 dark:bg-neutral-900">
+<form hx-post="{{ action }}" class="form card">
   {{ form.csrf_token }}
   <Field field={{ form.title }} autofocus={{ true }} />
   {{ content }}
-  <div class="flex items-center gap-1">
+  <div class="form-buttons">
     <Button type="submit">Save</Button>
     <Button variant="quiet" hx-get={{ cancel_url }}>Cancel</Button>
   </div>

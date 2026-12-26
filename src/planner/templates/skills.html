@@ -6,7 +6,7 @@
 
 <Section id="skills" title="Skills" add_label="Add skill" add_url={{ '' if adding else url_for('skills.new') }} hx-get={{ url_for('skills.section') }} hx-trigger="tasks-changed from:body">
   {% if adding %}{{ editor(url_for('skills.new')) }}{% endif %}
-  <ul class="mt-1" {% if not form %}data-reorder-url="{{ url_for('skills.reorder') }}"{% endif %}>
+  <ul class="list" {% if not form %}data-reorder-url="{{ url_for('skills.reorder') }}"{% endif %}>
     {% for skill in skills %}
     <li data-id="{{ skill.id }}">
       {% set url = url_for('skills.edit', skill_id=skill.id) %}
@@ -17,7 +17,7 @@
       {% endif %}
     </li>
     {% else %}
-    <li class="py-2 text-neutral-500 dark:text-neutral-400">No skills yet.</li>
+    <li class="empty">No skills yet.</li>
     {% endfor %}
   </ul>
 </Section>

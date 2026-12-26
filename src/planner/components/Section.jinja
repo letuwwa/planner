@@ -1,9 +1,9 @@
 {#def id, title, add_label, add_url="" #}
 {# Every request made inside replaces the whole section with its new state. #}
-<section id="{{ id }}" aria-labelledby="{{ id }}-title" hx-target="this" hx-swap="outerHTML" {{ attrs.render(class="relative min-w-0") }}>
-  <div class="flex min-h-9 items-center justify-between">
-    <h2 id="{{ id }}-title" class="text-sm font-medium text-neutral-500 dark:text-neutral-400">{{ title }}</h2>
-    {% if add_url %}<Button variant="quiet" class="-mr-3" hx-get={{ add_url }}>{{ add_label }}</Button>{% endif %}
+<section id="{{ id }}" aria-labelledby="{{ id }}-title" hx-target="this" hx-swap="outerHTML" {{ attrs.render() }}>
+  <div class="section-head">
+    <h2 id="{{ id }}-title">{{ title }}</h2>
+    {% if add_url %}<Button variant="quiet" class="at-edge" hx-get={{ add_url }}>{{ add_label }}</Button>{% endif %}
   </div>
   {{ content }}
 </section>

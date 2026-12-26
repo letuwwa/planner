@@ -2,9 +2,9 @@
 {% block title %}Unlock · Planner{% endblock %}
 {% block heading %}Planner is locked{% endblock %}
 {% block form %}
-<form method="post" class="mt-6 space-y-4">
+<form method="post" class="form">
   {{ form.csrf_token }}
   <Field field={{ form.password }} autocomplete="current-password" autofocus={{ true }} />
-  <Button type="submit" class="w-full">Unlock</Button>
+  <Button type="submit" class="wide">Unlock</Button>
 </form>
 {% endblock %}

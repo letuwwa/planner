@@ -1,0 +1,382 @@
+/* Colours: every one is named here, for light and then for dark mode. */
+:root {
+  --page: oklch(0.978 0.0096 85);
+  --card: white;
+  --text: oklch(0.25 0.036 85);
+  --strong: var(--text);
+  --soft: oklch(0.45 0.068 85);
+  --muted: oklch(0.53 0.068 85);
+  --dim: oklch(0.53 0.068 85);
+  --grip: oklch(0.7 0.056 85);
+  --line: oklch(0.905 0.0256 85);
+  --field-line: oklch(0.845 0.036 85);
+  --button: oklch(0.955 0.016 85);
+  --button-hover-text: oklch(0.41 0.072 85);
+  --error: oklch(0.505 0.213 27.518);
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: oklch(0.17 0.0176 85);
+    --card: oklch(0.25 0.036 85);
+    --text: oklch(0.955 0.016 85);
+    --strong: white;
+    --soft: oklch(0.7 0.056 85);
+    --muted: oklch(0.7 0.056 85);
+    --line: oklch(0.38 0.072 85);
+    --field-line: oklch(0.41 0.072 85);
+    --button: oklch(0.25 0.036 85);
+    --button-hover-text: oklch(0.905 0.0256 85);
+    --error: oklch(0.704 0.191 22.216);
+  }
+}
+
+/* Basics: start every element from zero, instead of from browser defaults. */
+*,
+::before,
+::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  border: 0 solid;
+}
+html {
+  font-family: "Inter", ui-sans-serif, system-ui, sans-serif;
+  line-height: 1.5;
+  -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+}
+body {
+  background: var(--page);
+  color: var(--text);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+h1,
+h2,
+h3 {
+  font-size: inherit;
+  font-weight: inherit;
+}
+ul {
+  list-style: none;
+}
+button,
+input,
+select {
+  background: transparent;
+  color: inherit;
+  font: inherit;
+}
+
+/* Home page */
+.bar {
+  border-bottom: 1px solid var(--line);
+}
+.bar > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  max-width: 72rem;
+  margin: 0 auto;
+  padding: 0.75rem 1.5rem;
+}
+.bar h1 {
+  font-weight: 600;
+}
+.home {
+  max-width: 72rem;
+  margin: 0 auto;
+  padding: 2.5rem 1.5rem;
+}
+.columns {
+  display: grid;
+  gap: 3.5rem;
+}
+.columns > * {
+  position: relative;
+  min-width: 0;
+}
+@media (width >= 48rem) {
+  .columns {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .columns > :nth-child(2)::before {
+    content: "";
+    position: absolute;
+    inset: 0 auto 0 -1.75rem;
+    width: 1px;
+    background: var(--line);
+  }
+}
+@media (width >= 64rem) {
+  .columns {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .columns > :nth-child(3)::before {
+    content: "";
+    position: absolute;
+    inset: 0 auto 0 -1.75rem;
+    width: 1px;
+    background: var(--line);
+  }
+}
+
+/* Sections, and the groups of events in them */
+.section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 2.25rem;
+}
+.section-head h2 {
+  color: var(--muted);
+  font-size: 0.875rem;
+  font-weight: 500;
+  line-height: 1.25rem;
+}
+.list {
+  margin-top: 0.25rem;
+}
+.group-title {
+  margin-top: 1.5rem;
+  color: var(--muted);
+  font-size: 0.75rem;
+  line-height: 1rem;
+  overflow-wrap: anywhere;
+}
+.group-title:first-of-type {
+  margin-top: 0.75rem;
+}
+.empty {
+  padding: 0.5rem 0;
+  color: var(--muted);
+}
+
+/* Rows. The grip and Remove appear when pointing at a row or tabbing to it.
+   Touch screens cannot point, so there they always show. */
+.item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+.item-title {
+  width: 100%;
+  padding: 0.5rem 0;
+  border-radius: 0.25rem;
+  text-align: left;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+.item-title.dim {
+  color: var(--dim);
+}
+.item-title:focus-visible {
+  outline: 2px solid var(--dim);
+}
+.item-note {
+  display: block;
+  color: var(--muted);
+  font-size: 0.75rem;
+  line-height: 1rem;
+}
+.item-day {
+  flex-shrink: 0;
+  width: 4rem;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.grip {
+  position: absolute;
+  left: -1.25rem;
+  box-sizing: content-box;
+  width: 0.5rem;
+  height: 0.875rem;
+  padding: 0.375rem;
+  color: var(--grip);
+  cursor: grab;
+}
+.grip,
+.remove {
+  opacity: 0;
+}
+.remove:focus-visible {
+  opacity: 1;
+}
+.dragged {
+  opacity: 0.3;
+}
+@media (hover: hover) {
+  .item:hover :is(.grip, .remove) {
+    opacity: 1;
+  }
+  .item-title:hover {
+    color: var(--muted);
+  }
+  .item-title.dim:hover {
+    color: var(--text);
+  }
+}
+@media (hover: none) {
+  .grip,
+  .remove {
+    opacity: 1;
+  }
+}
+
+/* Buttons */
+.button {
+  padding: 0.5rem 0.75rem;
+  border-radius: 0.5rem;
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  cursor: pointer;
+}
+.button:focus-visible {
+  outline: 2px solid var(--dim);
+  outline-offset: 2px;
+}
+.primary {
+  background: var(--button);
+  box-shadow: inset 0 0 0 1px var(--line);
+  color: var(--muted);
+  font-weight: 500;
+}
+.quiet {
+  color: var(--soft);
+  font-weight: 500;
+}
+.faint {
+  color: var(--muted);
+}
+.wide {
+  width: 100%;
+}
+/* Lines the text, not the invisible button around it, up with the column's edge. */
+.at-edge {
+  margin-right: -0.75rem;
+}
+@media (hover: hover) {
+  .primary:hover {
+    background: var(--line);
+    color: var(--button-hover-text);
+  }
+  .quiet:hover {
+    background: var(--line);
+    color: var(--strong);
+  }
+  .faint:hover {
+    background: var(--button);
+    color: var(--button-hover-text);
+  }
+}
+
+/* Forms */
+.form > :not(:last-child) {
+  margin-bottom: 1rem;
+}
+.card {
+  margin: 0.75rem 0;
+  padding: 1rem;
+  border: 1px solid var(--line);
+  border-radius: 0.5rem;
+  background: var(--card);
+}
+.form-buttons {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+.date-fields {
+  display: grid;
+  grid-template-columns: 4fr 5fr;
+  gap: 0.75rem;
+}
+.field label {
+  display: block;
+  font-size: 0.875rem;
+  font-weight: 500;
+  line-height: 1.25rem;
+}
+.field :is(input, select) {
+  display: block;
+  width: 100%;
+  margin-top: 0.25rem;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--field-line);
+  border-radius: 0.5rem;
+  background-color: var(--card);
+}
+.field :is(input, select):focus {
+  outline: 2px solid var(--dim);
+}
+.field-note {
+  margin-top: 0.25rem;
+  color: var(--soft);
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+}
+.field-note.error {
+  color: var(--error);
+}
+
+/* Password pages */
+.gate {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  max-width: 24rem;
+  min-height: 100vh;
+  margin: 0 auto;
+  padding: 3rem 1.5rem;
+}
+.gate h1 {
+  font-size: 1.5rem;
+  font-weight: 600;
+  line-height: 2rem;
+}
+.gate .intro {
+  margin-top: 0.5rem;
+  color: var(--soft);
+}
+.gate .form {
+  margin-top: 1.5rem;
+}
+.flash {
+  margin-top: 1rem;
+  padding: 0.5rem 0.75rem;
+  border-radius: 0.5rem;
+  background: var(--line);
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+}
+
+/* The font is bundled, so that it looks the same everywhere and works offline. */
+@font-face {
+  font-family: "Inter";
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("fonts/inter-cyrillic-ext.woff2") format("woff2");
+  unicode-range: U+0, U+20, U+A0, U+460-479, U+480-48F, U+492-49D, U+4A0-4AF, U+4B2-4FF, U+52F, U+20B4, U+2DFF, U+A69F;
+}
+@font-face {
+  font-family: "Inter";
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("fonts/inter-cyrillic.woff2") format("woff2");
+  unicode-range: U+0, U+20, U+A0, U+301, U+400-45F, U+490-491, U+4B0-4B1, U+2116;
+}
+@font-face {
+  font-family: "Inter";
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("fonts/inter-latin-ext.woff2") format("woff2");
+  unicode-range: U+0, U+20, U+A0, U+100-130, U+132-148, U+14A-151, U+154-1C3, U+1C5-254, U+256-27B, U+27E-284, U+286-290, U+292-2A4, U+2A6-2BA, U+2BC-2C5, U+2C7-2CC, U+2CE-2D7, U+2DD-301, U+303-304, U+308-309, U+323, U+1D00, U+1D0D, U+1D1B, U+1D43, U+1D47-1D49, U+1D4D, U+1D4F-1D50, U+1D52, U+1D56-1D58, U+1D5B, U+1D62-1D65, U+1D9C, U+1DA0, U+1DBB, U+1DBF, U+1E00-1E9B, U+1E9D-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20AF, U+20B1-20B5, U+20B8-20BA, U+20BC-20BF, U+2113, U+2C7C, U+2C7F, U+A7FF;
+}
+@font-face {
+  font-family: "Inter";
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("fonts/inter-latin.woff2") format("woff2");
+  unicode-range: U+0, U+20-7E, U+A0-AC, U+AE-FF, U+131, U+152-153, U+2BB-2BC, U+2C6, U+2DA, U+2DC, U+300-301, U+303-304, U+308-309, U+323, U+2002, U+2009, U+200B, U+2013-2014, U+2018-201A, U+201C-201E, U+2022, U+2026, U+2032-2033, U+2039-203A, U+2044, U+20AC, U+2122, U+2191, U+2193, U+2212, U+FEFF;
+}
