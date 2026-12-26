@@ -18,3 +18,53 @@ with the same password.
 ## Phone view
 
 A layout designed for small screens.
+
+## Font resizing
+
+A way to make the planner's text larger or smaller.
+
+- To decide: a control inside the planner that remembers the size, or simply a
+  larger default. Browser zoom already works.
+
+## Wider page
+
+Let the text reach further towards the left and right edges of the window. The
+page is currently capped at `72rem` and centred (`.home` in `app.css`).
+
+- To decide: the full window width, or just a larger cap.
+
+## Current month board
+
+A board for the current month that includes tasks.
+
+- To decide: a calendar grid by day, or columns that tasks are dragged between.
+- To decide: which tasks appear and where, as tasks have no dates today, and
+  whether events appear too.
+
+## Recurring tasks
+
+Tasks that come back on a schedule.
+
+- To decide: which schedules (daily, weekly, monthly), and what happens when one
+  is done, without adding progress tracking.
+- Decide this before the month board: recurring tasks would have days to show
+  on it.
+
+## Delayed messages to yourself
+
+Write a message now and have it appear in the planner on a later date.
+
+- It can only appear once the planner is unlocked and open; there are no
+  notifications outside it.
+- To decide: whether a waiting message is completely hidden until its date, or
+  listed with its date but not its text.
+- To decide: whether a message stays after being read until it is removed.
+
+## Books and movies
+
+A list of books to read and movies to watch.
+
+- To decide: one list or two, and whether an entry is only a title or also has a
+  note, such as the author or who recommended it.
+- To decide: where it goes on the page, which already has three sections.
+- To decide: whether finished entries are simply removed, like tasks.
