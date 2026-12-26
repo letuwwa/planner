@@ -1,0 +1,23 @@
+{% set adding = form and not editing %}
+
+{% macro editor(action) %}
+<InlineForm form={{ form }} action={{ action }} cancel_url={{ url_for('skills.section') }} />
+{% endmacro %}
+
+<Section id="skills" title="Skills" add_label="Add skill" add_url={{ '' if adding else url_for('skills.new') }} hx-get={{ url_for('skills.section') }} hx-trigger="tasks-changed from:body">
+  {% if adding %}{{ editor(url_for('skills.new')) }}{% endif %}
+  <ul class="mt-1">
+    {% for skill in skills %}
+    <li>
+      {% set url = url_for('skills.edit', skill_id=skill.id) %}
+      {% if skill is sameas editing %}
+      {{ editor(url) }}
+      {% else %}
+      <Item title={{ skill.title }} dim={{ not skill.tasks }} edit_url={{ url }} remove_url={{ url_for('skills.delete', skill_id=skill.id) }} />
+      {% endif %}
+    </li>
+    {% else %}
+    <li class="py-2 text-neutral-500 dark:text-neutral-400">No skills yet.</li>
+    {% endfor %}
+  </ul>
+</Section>

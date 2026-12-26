@@ -36,7 +36,7 @@ class UnlockForm(FlaskForm):
     )
 
 
-class TaskForm(FlaskForm):
+class TitleForm(FlaskForm):
     title = StringField(
         "Title",
         filters=[lambda value: value.strip() if value else value],
@@ -47,14 +47,28 @@ class TaskForm(FlaskForm):
     )
 
 
-def _day(value) -> int | None:
+def _optional_int(value) -> int | None:
     return int(value) if value not in (None, "", "None") else None
 
 
-class EventForm(TaskForm):
+class SkillForm(TitleForm):
+    pass
+
+
+class TaskForm(TitleForm):
+    skill_id = SelectField("Skill", coerce=_optional_int)
+
+    def __init__(self, skills, **kwargs):
+        super().__init__(**kwargs)
+        self.skill_id.choices = [SelectChoice("", "No skill")] + [
+            SelectChoice(skill.id, skill.title) for skill in skills
+        ]
+
+
+class EventForm(TitleForm):
     day = SelectField(
         "Day",
-        coerce=_day,
+        coerce=_optional_int,
         choices=[SelectChoice("", "Any day")]
         + [SelectChoice(day, str(day)) for day in range(1, 32)],
     )

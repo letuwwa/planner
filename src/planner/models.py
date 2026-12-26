@@ -1,12 +1,22 @@
 from calendar import monthrange
 from datetime import date
 
-from sqlalchemy import CheckConstraint, Index, String
-from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
+from sqlalchemy import CheckConstraint, ForeignKey, Index, String
+from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
 
 
 class Base(DeclarativeBase):
     pass
+
+
+class Skill(Base):
+    """Something to get better at. Ongoing tasks can be linked to it."""
+
+    __tablename__ = "skill"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    title: Mapped[str] = mapped_column(String(200))
+    tasks: Mapped[list["Task"]] = relationship(passive_deletes=True)
 
 
 class Task(Base):
@@ -16,6 +26,10 @@ class Task(Base):
 
     id: Mapped[int] = mapped_column(primary_key=True)
     title: Mapped[str] = mapped_column(String(200))
+    position: Mapped[int] = mapped_column(server_default="0")
+    skill_id: Mapped[int | None] = mapped_column(
+        ForeignKey("skill.id", ondelete="SET NULL"), index=True
+    )
 
 
 class Event(Base):

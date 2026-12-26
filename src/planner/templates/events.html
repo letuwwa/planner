@@ -2,7 +2,7 @@
 
 {% macro editor(action) %}
 <InlineForm form={{ form }} action={{ action }} cancel_url={{ url_for('events.section') }}>
-  <div class="grid grid-cols-3 gap-3">
+  <div class="grid grid-cols-[4fr_5fr] gap-3">
     <Field field={{ form.day }} />
     <Field field={{ form.month }} />
     <Field field={{ form.year }} />
@@ -11,8 +11,7 @@
 {% endmacro %}
 
 {% macro group(title, events, dated=true) %}
-<h3 class="mt-6 text-sm text-neutral-500 first-of-type:mt-3 dark:text-neutral-400">{{ title }}</h3>
-<ul class="mt-1">
+<Group title={{ title }}>
   {% for event in events %}
   <li>
     {% set url = url_for('events.edit', event_id=event.id) %}
@@ -25,10 +24,10 @@
     {% endif %}
   </li>
   {% endfor %}
-</ul>
+</Group>
 {% endmacro %}
 
-<Section id="events" title="Events" add_label="Add event" add_url={{ url_for('events.new') }} adding={{ adding }}>
+<Section id="events" title="Events" add_label="Add event" add_url={{ '' if adding else url_for('events.new') }}>
   {% if adding %}{{ editor(url_for('events.new')) }}{% endif %}
   {% for month, events in months %}{{ group(month.strftime("%B %Y"), events) }}{% endfor %}
   {% if outdated %}{{ group("Outdated events", outdated, dated=false) }}{% endif %}

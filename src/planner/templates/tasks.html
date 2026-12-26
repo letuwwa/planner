@@ -1,14 +1,16 @@
 {% set adding = form and not editing %}
 
 {% macro editor(action) %}
-<InlineForm form={{ form }} action={{ action }} cancel_url={{ url_for('tasks.section') }} />
+<InlineForm form={{ form }} action={{ action }} cancel_url={{ url_for('tasks.section') }}>
+  <Field field={{ form.skill_id }} />
+</InlineForm>
 {% endmacro %}
 
-<Section id="tasks" title="Ongoing" add_label="Add task" add_url={{ url_for('tasks.new') }} adding={{ adding }}>
+<Section id="tasks" title="Ongoing" add_label="Add task" add_url={{ '' if adding else url_for('tasks.new') }}>
   {% if adding %}{{ editor(url_for('tasks.new')) }}{% endif %}
-  <ul class="mt-1">
+  <ul class="mt-1" {% if not form %}data-reorder-url="{{ url_for('tasks.reorder') }}"{% endif %}>
     {% for task in tasks %}
-    <li>
+    <li data-id="{{ task.id }}">
       {% set url = url_for('tasks.edit', task_id=task.id) %}
       {% if task is sameas editing %}
       {{ editor(url) }}

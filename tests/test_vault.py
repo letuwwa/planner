@@ -3,10 +3,12 @@ import time
 
 import pytest
 import sqlcipher3.dbapi2 as sqlcipher
+from alembic import command
 from sqlalchemy import text
 
 from planner import vault as vault_module
 from planner.db import get_db
+from planner.migrate import _config
 from planner.vault import TooManyAttempts, Vault, VaultError, VaultExists, WrongPassword
 
 from .conftest import PASSWORD
@@ -123,16 +125,28 @@ def test_setting_the_clock_back_does_not_extend_it(tmp_path, monkeypatch):
     assert not vault.accepts(token)
 
 
-def test_update_runs_on_unlock_and_leaves_no_copy(vault):
+def test_update_keeps_data_and_leaves_no_copy(vault):
     vault.create(PASSWORD)
     with vault.engine.begin() as connection:
-        connection.execute(text("DROP TABLE event"))
-        connection.execute(text("DROP TABLE task"))
-        connection.execute(text("UPDATE alembic_version SET version_num = '0001'"))
+        for table in ("event", "task", "skill", "alembic_version"):
+            connection.execute(text(f"DROP TABLE {table}"))
+    with vault.engine.begin() as connection:
+        command.upgrade(_config(connection), "0002")
+        connection.execute(text("INSERT INTO task (title) VALUES ('Sport'), ('Chess')"))
+        command.upgrade(_config(connection), "0003")
+        connection.execute(
+            text(
+                "INSERT INTO skill (title, task_id) "
+                "VALUES ('Endgames', 2), ('Openings', 2)"
+            )
+        )
     vault.lock()
     vault.unlock(PASSWORD)
     with vault.engine.connect() as connection:
-        assert connection.scalar(text("SELECT count(*) FROM task")) == 0
+        tasks = connection.execute(text("SELECT title, position, skill_id FROM task"))
+        assert tasks.all() == [("Sport", 1, None), ("Chess", 2, 1)]
+        skills = connection.execute(text("SELECT * FROM skill"))
+        assert skills.all() == [(1, "Endgames"), (2, "Openings")]
     assert list(vault.path.parent.iterdir()) == [vault.path]
 
 

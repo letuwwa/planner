@@ -54,9 +54,68 @@ def test_task_add_edit_delete(unlocked, vault):
     assert "Sport &lt;b&gt;" in page and "<form" not in page
     assert "Sport &lt;b&gt;" in unlocked.get("/").text
     submit_part(unlocked, "/tasks/1", title="Study Spanish")
-    assert rows(vault, "task") == [(1, "Study Spanish")]
+    assert rows(vault, "task") == [(1, "Study Spanish", 1, None)]
     submit_part(unlocked, "/tasks/1", "/tasks/1/delete")
     assert rows(vault, "task") == []
+
+
+def test_skill_add_edit_delete(unlocked, vault):
+    page = submit_part(unlocked, "/skills/new", title="Listening")
+    assert "Listening" in page and "<form" not in page
+    submit_part(unlocked, "/skills/1", title="Speaking")
+    assert rows(vault, "skill") == [(1, "Speaking")]
+    submit_part(unlocked, "/skills/1", "/skills/1/delete")
+    assert rows(vault, "skill") == []
+
+
+def test_link_a_task_to_a_skill(unlocked, vault):
+    dim = "text-neutral-500 hover:text-neutral-900"
+    submit_part(unlocked, "/skills/new", title="Listening")
+    assert dim in part(unlocked, "/skills/")
+
+    page = submit_part(unlocked, "/tasks/new", title="Study Spanish", skill_id=9)
+    assert "Not a valid choice" in page
+    submit_part(unlocked, "/tasks/new", title="Study Spanish", skill_id=1)
+    assert rows(vault, "task") == [(1, "Study Spanish", 1, 1)]
+    assert dim not in part(unlocked, "/skills/")
+    assert '<option selected value="1">Listening' in part(unlocked, "/tasks/1")
+
+    submit_part(unlocked, "/tasks/1", title="Study Spanish", skill_id="")
+    assert rows(vault, "task") == [(1, "Study Spanish", 1, None)]
+    assert dim in part(unlocked, "/skills/")
+
+
+def test_removing_a_linked_skill_or_task_keeps_the_other(unlocked, vault):
+    submit_part(unlocked, "/skills/new", title="Listening")
+    submit_part(unlocked, "/skills/new", title="Listening")
+    submit_part(unlocked, "/tasks/new", title="Podcasts", skill_id=1)
+    submit_part(unlocked, "/tasks/new", title="Films", skill_id=2)
+    submit_part(unlocked, "/skills/new", "/skills/1/delete")
+    submit_part(unlocked, "/skills/new", "/tasks/2/delete")
+    assert rows(vault, "task") == [(1, "Podcasts", 1, None)]
+    assert rows(vault, "skill") == [(2, "Listening")]
+
+
+def test_reorder_tasks(unlocked):
+    for title in ("Aaa", "Bbb", "Ccc"):
+        submit_part(unlocked, "/tasks/new", title=title)
+
+    def order(page):
+        return sorted(("Aaa", "Bbb", "Ccc"), key=page.index)
+
+    # 9 no longer exists, and 2 was added in another tab.
+    page = submit_part(unlocked, "/tasks/new", "/tasks/order", id=[3, 9, 1])
+    assert order(page) == ["Ccc", "Aaa", "Bbb"]
+    submit_part(unlocked, "/tasks/new", title="Ddd")
+    page = part(unlocked, "/tasks/")
+    assert order(page) == ["Ccc", "Aaa", "Bbb"]
+    assert page.index("Ddd") > page.index("Bbb")
+
+
+def test_task_changes_refresh_the_skills(unlocked):
+    response = submit(unlocked, "/tasks/new", title="Sport")
+    assert response.headers["HX-Trigger"] == "tasks-changed"
+    assert 'hx-trigger="tasks-changed from:body"' in unlocked.get("/").text
 
 
 def test_event_add_edit_delete(unlocked, vault):
@@ -118,11 +177,12 @@ def test_new_event_starts_in_the_current_month(unlocked, monkeypatch):
     assert 'value="2027"' in page
 
 
-@pytest.mark.parametrize("url", ["/tasks/9", "/events/9"])
+@pytest.mark.parametrize("url", ["/tasks/9", "/events/9", "/skills/9"])
 def test_item_deleted_in_another_tab(unlocked, url):
+    submit_part(unlocked, "/tasks/new", title="Sport")
     assert "<form" not in part(unlocked, url)
     page = submit_part(unlocked, url.replace("9", "new"), f"{url}/delete")
-    assert "yet." in page
+    assert "<form" not in page
 
 
 def test_outdated_events(unlocked, monkeypatch):
