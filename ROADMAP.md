@@ -54,3 +54,14 @@ A list of books to read and movies to watch.
   note, such as the author or who recommended it.
 - To decide: where it goes on the page, which already has three sections.
 - To decide: whether finished entries are simply removed, like tasks.
+
+## Notes for events
+
+Write a note that belongs to an event. The event links to its note, and the notes
+are shown at the bottom of the page.
+
+- To decide: one note per event, or several.
+- To decide: whether the bottom shows every note, or only the one that was opened.
+- To decide: whether removing an event removes its note too, and whether notes of
+  outdated events still show.
+- To decide: plain text only, or also simple formatting such as lists and links.
