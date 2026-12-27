@@ -19,20 +19,6 @@ with the same password.
 
 A layout designed for small screens.
 
-## Font resizing
-
-A way to make the planner's text larger or smaller.
-
-- To decide: a control inside the planner that remembers the size, or simply a
-  larger default. Browser zoom already works.
-
-## Wider page
-
-Let the text reach further towards the left and right edges of the window. The
-page is currently capped at `72rem` and centred (`.home` in `app.css`).
-
-- To decide: the full window width, or just a larger cap.
-
 ## Current month board
 
 A board for the current month that includes tasks.

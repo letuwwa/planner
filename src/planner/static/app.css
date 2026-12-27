@@ -14,6 +14,10 @@
   --button-hover-text: oklch(0.41 0.072 85);
   --error: oklch(0.505 0.213 27.518);
 }
+:root {
+  /* The space left and right of the page. */
+  --page-edge: clamp(1.5rem, 3vw, 2.5rem);
+}
 @media (prefers-color-scheme: dark) {
   :root {
     --page: oklch(0.17 0.0176 85);
@@ -40,6 +44,8 @@
   border: 0 solid;
 }
 html {
+  /* Everything is measured in rem, so this scales the whole page. */
+  font-size: 81%;
   font-family: "Inter", ui-sans-serif, system-ui, sans-serif;
   line-height: 1.5;
   -webkit-text-size-adjust: 100%;
@@ -76,17 +82,15 @@ select {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  max-width: 72rem;
-  margin: 0 auto;
-  padding: 0.75rem 1.5rem;
+  padding: 0.75rem var(--page-edge);
 }
 .bar h1 {
   font-weight: 600;
 }
 .home {
-  max-width: 72rem;
-  margin: 0 auto;
-  padding: 2.5rem 1.5rem;
+  padding: 2.5rem var(--page-edge);
+  /* The columns ask how wide this is in rem, so they fit the text, not the screen. */
+  container-type: inline-size;
 }
 .columns {
   display: grid;
@@ -96,7 +100,7 @@ select {
   position: relative;
   min-width: 0;
 }
-@media (width >= 48rem) {
+@container (width >= 45rem) {
   .columns {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -108,9 +112,9 @@ select {
     background: var(--line);
   }
 }
-@media (width >= 64rem) {
+@container (width >= 60rem) {
   .columns {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: minmax(0, 1fr) repeat(2, minmax(0, 2fr));
   }
   .columns > :nth-child(3)::before {
     content: "";
@@ -152,7 +156,7 @@ select {
   color: var(--muted);
 }
 
-/* Rows. The grip and Remove appear when pointing at a row or tabbing to it.
+/* Rows. The grip and × appear when pointing at a row or tabbing to it.
    Touch screens cannot point, so there they always show. */
 .item {
   position: relative;
@@ -248,6 +252,12 @@ select {
 }
 .faint {
   color: var(--muted);
+}
+/* As narrow as it can be, to leave the row to the text. */
+.button.remove {
+  margin: 0 -0.5rem 0 -0.75rem;
+  padding: 0.5rem;
+  font-size: 1.125rem;
 }
 .wide {
   width: 100%;

@@ -7,5 +7,5 @@
   {% endif %}
   {{ content }}
   <button type="button" hx-get="{{ edit_url }}" class="item-title {{ 'dim' if dim }}">{{ title }}{% if note %}<span class="item-note">{{ note }}</span>{% endif %}</button>
-  <Button variant="faint" class="remove at-edge" hx-post={{ remove_url }} hx-confirm="Remove this permanently?" aria-label={{ "Remove " ~ title }}>Remove</Button>
+  <Button variant="faint" class="remove" hx-post={{ remove_url }} hx-confirm="Remove this permanently?" aria-label={{ "Remove " ~ title }}>×</Button>
 </div>

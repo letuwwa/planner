@@ -14,7 +14,9 @@ keeps everything in a database encrypted with your password.
 - **Events:** one-time events on a day, or on any day of a month. Past ones move to
   "Outdated events".
 
-Removed items are gone for good.
+Point at an item and press × to remove it. Removed items are gone for good.
+
+To make everything larger or smaller, use the zoom in your browser.
 
 ## Run it
 
@@ -52,7 +54,7 @@ Development data goes to `./data`. The app locks whenever the server reloads.
 | `models.py`, `db.py` | Tables, and the database session for a request |
 | `migrate.py`, `migrations/` | Changes to the tables over time |
 | `templates/`, `components/` | Pages, and JinjaX components such as `<Button>` |
-| `static/app.css` | All styles, with the colours listed at the top. No build step |
+| `static/app.css` | All styles, with the colours listed at the top, then the text size (`html`). No build step |
 
 The page never reloads: HTMX asks for a section, and its route returns that whole
 section in its new state, with or without an open form.
